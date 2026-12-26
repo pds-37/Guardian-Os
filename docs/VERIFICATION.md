@@ -35,11 +35,19 @@ All application checks ran locally on Windows using synthetic data, isolated tem
 
 *(Earlier run latency figures varied between `12.0 ms` and `77.8 ms` median depending on local host load; do not cite micro-timings as production throughput benchmarks.)*
 
+### Additional release-freeze checks (2026-12-26)
+
+| Check | Observed result |
+| --- | --- |
+| Docker Compose named-volume restart persistence (`restart` + `down`/`up -d`) | PASS — SQLite `demo_data` volume retained `demo_notes`, pending approval, `risk_events` (`3`), `audit_logs` (`4`), and `executions` (`2`); container & volume torn down after check. |
+| Standalone `app.showcase:standalone` route-isolation probe (`24` routes) | PASS — only `GET /demo/` returned `200` (single strict `default-src 'none'` CSP); all `23` operator/admin/ops/docs routes returned `404` (including live `python -m app.showcase --container`). |
+| Authenticated CSV export browser walkthrough (`/threats`, `/audit`) | PASS — HTTP `200`, `0` console/HTTP errors (`threats_export_*.csv`, `audit_export_*.csv`); escaping verified in Node (`7/7`). Headless sandbox returned `null` for local download path. |
+| Secret & history scan (`release/engineering-audit` & `feat/payment-ops-intelligence`) | PASS — `0` excluded-path, tree-content, or diff-history findings across both branches. |
+
 ## Explicitly unverified / blockers
 
-- **Docker Compose runtime (`docker compose up` with named `demo_data` volume):** Not run to avoid leaving a persistent volume (`docker compose config --quiet` and equivalent `docker run` hardening flags passed).
-- **Hosted GitHub Actions CI:** Updated [ci.yml](../.github/workflows/ci.yml) has not yet executed on GitHub.
-- **Authenticated browser click-through of CSV export:** Not executed in the browser verifier (no credentials passed to the browser subagent); escaping logic was checked in Node (`7/7`) and `tsc --noEmit` + `vite build` passed.
+- **Hosted GitHub Actions CI:** [ci.yml](../.github/workflows/ci.yml) runs Python `3.12`/`3.14`, Node `24`, and Docker build checks; it does **not** currently include `scripts.verify_postgres` (verified locally via `pgsql/bin`).
+- **Authenticated browser download file-content check:** Browser automation confirmed HTTP `200` downloads with zero errors but did not expose local disk paths (`null`); CSV formula neutralization was tested separately via Node (`7/7`) and `pytest`.
 - **Formal accessibility conformance (WCAG audit / screen reader) & independent penetration test.**
 - **Legacy root test scripts** (`test_api.py`, `test_auth.py`, `test_db.py`, `test_sec.py`): intentionally excluded and never executed (documented as able to drop database tables).
 
