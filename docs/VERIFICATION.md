@@ -25,6 +25,9 @@ All application checks ran locally on Windows using synthetic data, isolated tem
 | `.venv/Scripts/python.exe -m scripts.verify_local` | PASS — fresh SQLite `0001` migration, compiled UI, `/health`, `/`, `/v1/agents/` (`401`), `FLAG` -> `200` -> `409`, `BLOCK`, all admin endpoints `200`. |
 | `.venv/Scripts/python.exe -m scripts.verify_postgres --bin pgsql/bin` | PASS — fresh password-protected loopback PostgreSQL cluster, double `init-db`, `alembic check`, `create-admin`, `seed-demo`, HTTP smoke test, concurrent execution (`200/409`, `1` effect, `1` audit), cross-owner isolation (`403`, `[]`, `[]`), key revocation after approval (`401`, stayed `pending`), and approval expiry (`409` approve, `409` execute), clean shutdown. |
 | `docker compose config --quiet` (ephemeral placeholder `JWT_SECRET_KEY`) | Exited `0`. |
+| `docker --context desktop-linux build --pull=false -t guardianos:rc3-check .` | PASS (`259.7s` cold build; `19.6s` rebuild after `.dockerignore` excluded `frontend/node_modules/` and `frontend/dist/`, shrinking context `/ctx` from `246.4M` to `896.0K`; image `e9601d803722`, `311MB`, `0` unwanted files in `/app`). |
+| Default container smoke test (`--rm --cap-drop=ALL --security-opt=no-new-privileges:true`, loopback port) | PASS (Alembic `-> 0001`, `/health` `200`, `/` `200`, `/demo/` `200` with single strict `default-src 'none'` CSP, `/v1/agents/` unauth `401`, non-root `uid=10001(guardian)`, stopped & removed). |
+| Isolated `/demo/` container smoke test (`--rm --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true`, loopback port, `python -m app.showcase --container`) | PASS (`/demo/` `200`, `/v1/auth/login` `404`, A `ALLOW/200`, B `BLOCK/404` with `signals=false` & `"Operation outside agent permissions"`, C `HUMAN_APPROVAL/403` -> approve `200` + replay `409`, D `BLOCK/404`, stopped & removed). |
 | `.venv/Scripts/python.exe -m pip_audit --local` | RC `0` — `No known vulnerabilities found` (unpublished local `guardianos` skipped). |
 | `npm.cmd --prefix frontend audit --json` | RC `0` — `0` vulnerabilities across `179` dependencies (`135` prod, `45` dev, `29` optional). |
 | Node unit check on `csvCell` escaping/formula neutralization | PASS (`7/7` cases: `=`, `+`, `-`, `@`, `\t`, commas/quotes, `null`). |
@@ -34,7 +37,7 @@ All application checks ran locally on Windows using synthetic data, isolated tem
 
 ## Explicitly unverified / blockers
 
-- **Docker image build & container runtime:** Docker Engine pipe (`npipe:////./pipe/docker_engine`) is unavailable locally.
+- **Docker Compose runtime (`docker compose up` with named `demo_data` volume):** Not run to avoid leaving a persistent volume (`docker compose config --quiet` and equivalent `docker run` hardening flags passed).
 - **Hosted GitHub Actions CI:** Updated [ci.yml](../.github/workflows/ci.yml) has not yet executed on GitHub.
 - **Authenticated browser click-through of CSV export:** Not executed in the browser verifier (no credentials passed to the browser subagent); escaping logic was checked in Node (`7/7`) and `tsc --noEmit` + `vite build` passed.
 - **Formal accessibility conformance (WCAG audit / screen reader) & independent penetration test.**

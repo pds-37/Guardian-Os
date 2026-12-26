@@ -22,3 +22,5 @@
 !frontend/demo/
 !frontend/demo/**
 frontend/demo-dist/
+frontend/dist/
+frontend/node_modules/
