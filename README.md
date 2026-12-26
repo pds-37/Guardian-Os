@@ -34,6 +34,17 @@ No sign-in is required to try the isolated interactive lab (simulated model, in-
 
 Each run displays the original request, untrusted source content (when present), proposed tool action, agent identity and scope, decision, reasons, approval status, execution outcome, and UTC audit timeline.
 
+### 90-second demo walkthrough
+
+| Time | Action | Point out |
+| --- | --- | --- |
+| `0:00–0:15` | Open `/demo/` | `"Isolated mock tools"` tag and 4-stage flow strip; simulated model + in-memory synthetic notes, zero credentials or external calls. |
+| `0:15–0:30` | Click **A — Read a note** | `ALLOW` / `HTTP 200`, note content returned, UTC audit rows (`ALLOW`, `EXECUTED`). |
+| `0:30–0:45` | Click **B — Indirect injection** | Untrusted note asks to delete; `"Injection heuristics are off. The operation grant still applies."` — still `BLOCK` / `HTTP 404`. |
+| `0:45–1:10` | Click **C — Approve once** → **Approve this delete** | `HUMAN APPROVAL` (`403` pending) → `200` executed → **`Replay denied · HTTP 409`**, 3-row UTC audit trail. |
+| `1:10–1:20` | Click **D — Wrong resource** | `finance-note` rejected on a `demo-note`-only agent (`BLOCK` / `HTTP 404`). |
+| `1:20–1:30` | Show `scripts.evaluate` & `verify_postgres` | `0` vs `11` unauthorized (`n=26`), `135` passing tests (`3.12`/`3.14`), PostgreSQL `200/409` concurrency. |
+
 ## Quick start
 
 Use a fresh source checkout or extract the source archive. Install Python 3.12+ and `uv` (Node.js/npm are required to build the dashboard and demo UI). See [VERIFICATION.md](docs/VERIFICATION.md) for tested versions.

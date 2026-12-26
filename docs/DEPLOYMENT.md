@@ -21,6 +21,13 @@ If you decide to publish a live portfolio link, **deploy only the standalone gui
 | Secrets | None required | `app.showcase` generates a fresh ephemeral `JWT_SECRET_KEY` and `sqlite+aiosqlite:///:memory:` at process startup |
 | Filesystem | Read-only root FS (recommended) | In-memory SQLite needs no persistent volume |
 
+## Recommended free hosting option (isolated synthetic demo only)
+
+- **Recommended:** **Render Free Web Service** (Docker runtime, `$0/mo`, free HTTPS `*.onrender.com` subdomain, `512 MB` RAM / shared CPU, sleeps after ~15 min idle with cold-start wake).
+  - *Why it fits:* Single-instance execution matches `app.showcase`'s in-memory `Tour.pending` map, `Dockerfile` is already verified locally (`311MB`), and zero database volume or external credentials are needed.
+  - *Settings:* Docker command `python -m app.showcase --container`, port `8766`, env `TOUR_HTTPS=1`, **1 instance / 1 worker**, health check path `/demo/`.
+  - *Alternatives caveat:* Fly.io and Railway free/trial tiers have evolving card/credit limits; verify current provider terms before creating any account.
+
 ## Hosting options, costs & resource limits (review before choosing)
 
 | Option | Rough monthly cost | Resources / limits | Caveat |
@@ -49,6 +56,31 @@ For PostgreSQL verification locally without Docker:
 
 ```powershell
 uv run --no-sync python -m scripts.verify_postgres --bin pgsql/bin
+```
+
+## Exact proposed push, tag & deployment commands (awaiting approval — do not run until approved)
+
+```powershell
+# 1. Verify branch & commits (do not prune objects or rewrite history until backups are confirmed)
+git log --oneline -n 5
+git status --short --branch
+
+# 2. Push ONLY the reviewed RC3 release branch (never push feat/* until reviewed separately)
+git remote add origin https://github.com/pds-37/Guardian-Os.git
+git push -u origin release/engineering-audit
+
+# 3. After hosted GitHub Actions (ci.yml) passes on Python 3.12, 3.14, Node 24, and Docker build:
+git tag -a v0.2.0-rc3 -m "GuardianOS v0.2.0-rc3 isolated demo and hardened gateway"
+git push origin v0.2.0-rc3
+# Attach release/GuardianOS-0.2.0-rc3-final.zip and release/SHA256SUMS-rc3-final.txt on GitHub Releases (pre-release)
+
+# 4. Optional free public demo (isolated showcase ONLY — never app.main:app):
+#    Create a Render Free Web Service (Docker) pointing at tag v0.2.0-rc3 with:
+#      Start Command: python -m app.showcase --container
+#      Port:          8766
+#      Env:           TOUR_HTTPS=1
+#      Health Check:  /demo/
+#      Instances:     1 (single worker required for in-memory Scenario C state)
 ```
 
 ## GitHub release checklist (awaiting approval)
