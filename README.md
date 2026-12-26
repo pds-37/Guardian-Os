@@ -1,12 +1,14 @@
 # GuardianOS
 
+**[Live Demo — Try the Isolated Public Demo →](https://guardianos-demo.onrender.com/demo/)** *(Synthetic `mock_notes` only, zero credentials or operator routes exposed. Hosted on Render Free tier — first load after idle may take ~50 seconds.)*
+
 **An authorization gateway for AI agent tool requests.** GuardianOS evaluates untrusted text and a proposed action together, records a decision, and checks permission again when the requester tries to execute the stored action.
 
 Try a benign prompt with a delete operation. The prompt passes text checks, yet the tool still requires human review. Approving it updates the review record. Only a separate request from the original principal can run the delete, and replay is denied.
 
 **Scope** &middot; Local demonstration with a FastAPI backend, SQLite (and verified disposable PostgreSQL support), and a React operator console plus an isolated guided demo (`/demo/`). The only executable tool manages synthetic notes (`mock_notes`). No model credentials, GPU, vector store, or external tool services are required.
 
-[Guided demo](#30-second-guided-demo) &middot; [Quick start](#quick-start) &middot; [Agent API](AGENT_README.md) &middot; [Threat model](docs/THREAT_MODEL.md) &middot; [Verification](docs/VERIFICATION.md) &middot; [Interview defense](docs/INTERVIEW_DEFENSE.md) &middot; [Deployment plan](docs/DEPLOYMENT.md) &middot; [Engineering audit](docs/red_team_report.md)
+[Live demo](https://guardianos-demo.onrender.com/demo/) &middot; [Guided demo](#30-second-guided-demo) &middot; [Quick start](#quick-start) &middot; [Agent API](AGENT_README.md) &middot; [Threat model](docs/THREAT_MODEL.md) &middot; [Verification](docs/VERIFICATION.md) &middot; [Interview defense](docs/INTERVIEW_DEFENSE.md) &middot; [Deployment plan](docs/DEPLOYMENT.md) &middot; [Engineering audit](docs/red_team_report.md)
 
 ![GuardianOS dashboard with eight synthetic inspections, three blocked requests and an approval score of 75](docs/screenshots/dashboard.jpg)
 
