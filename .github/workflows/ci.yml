@@ -1,0 +1,51 @@
+name: Verify release candidate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.12.13'
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked --extra dev
+      - run: uv run --no-sync ruff check app tests scripts alembic
+      - run: uv run --no-sync ruff format --check app tests scripts alembic
+      - run: uv run --no-sync pytest -q
+      - run: uv run --no-sync python -m scripts.demo
+      - run: uv run --no-sync python -m scripts.evaluate
+      - run: uv run --no-sync pip-audit --local
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck && npm run build && npm audit
+        working-directory: frontend
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.12.13'
+          python-version: '3.14'
+      - run: uv sync --locked
+      - run: uv run --no-sync python -m scripts.verify_local
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        env:
+          JWT_SECRET_KEY: ci-compose-validation-placeholder-not-a-real-secret
+        run: docker compose config --quiet
+      - run: docker build -t guardianos:check .
