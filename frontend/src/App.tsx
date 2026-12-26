@@ -15,13 +15,15 @@ import Login from './pages/Login';
 const Devices = lazy(() => import('./pages/Devices'));
 const ApiKeys = lazy(() => import('./pages/ApiKeys'));
 const Simulator = lazy(() => import('./pages/Simulator'));
-import { Shield, Users, Network, CheckSquare, AlertTriangle, Cpu, FileText, Settings as SettingsIcon, LayoutDashboard, Monitor, Key, LogOut, Crosshair } from 'lucide-react';
+const PaymentOps = lazy(() => import('./pages/PaymentOps'));
+import { Shield, Users, Network, CheckSquare, AlertTriangle, Cpu, FileText, Settings as SettingsIcon, LayoutDashboard, Monitor, Key, LogOut, Crosshair, Activity } from 'lucide-react';
 
 const menuGroups = [
   {
     title: 'Core Operations',
     items: [
       { text: 'Simulator', icon: <Crosshair size={18} />, path: '/simulator' },
+      { text: 'Payment Ops', icon: <Activity size={18} />, path: '/payment-ops' },
       { text: 'Dashboard', icon: <LayoutDashboard size={18} />, path: '/' },
       { text: 'Devices & Agents', icon: <Monitor size={18} />, path: '/devices' },
     ]
@@ -163,6 +165,7 @@ function AppContent() {
           <Route path="/devices" element={<ProtectedRoute><Devices /></ProtectedRoute>} />
           <Route path="/keys" element={<ProtectedRoute><ApiKeys /></ProtectedRoute>} />
           <Route path="/simulator" element={<ProtectedRoute><Simulator /></ProtectedRoute>} />
+          <Route path="/payment-ops" element={<ProtectedRoute><PaymentOps /></ProtectedRoute>} />
           <Route path="/approvals" element={<ProtectedRoute><Approvals /></ProtectedRoute>} />
           <Route path="/threats" element={<ProtectedRoute><Threats /></ProtectedRoute>} />
           <Route path="/agents" element={<ProtectedRoute><Agents /></ProtectedRoute>} />

@@ -28,6 +28,7 @@ from app.api.v1.endpoints import (
     keys,
     memory,
     metrics,
+    ops,
     policy,
     threats,
 )
@@ -157,6 +158,7 @@ for name, module in [
     ("memory", memory),
     ("approvals", approvals),
     ("metrics", metrics),
+    ("ops", ops),
     ("graph", graph),
     ("threats", threats),
     ("audit", audit),

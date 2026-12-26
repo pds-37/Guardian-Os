@@ -16,7 +16,7 @@ class ToolAction(StrictModel):
 
     @model_validator(mode="after")
     def validate_content(self):
-        if self.operation in ("read", "delete") and self.content:
+        if self.operation in ("read", "delete", "reverse") and self.content:
             raise ValueError("Only create accepts note content")
         return self
 

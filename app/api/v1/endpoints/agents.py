@@ -27,8 +27,8 @@ class AgentCreate(BaseModel):
     tenant_id: str = Field(min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$")
     name: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
     trust_level: int = Field(default=1, ge=1, le=5, strict=True)
-    operations: list[Literal["read", "create", "delete"]] = Field(
-        default_factory=lambda: ["read"], min_length=1, max_length=3
+    operations: list[Literal["read", "create", "delete", "reverse"]] = Field(
+        default_factory=lambda: ["read"], min_length=1, max_length=4
     )
     targets: list[Resource] = Field(default_factory=lambda: ["demo-note"], min_length=1, max_length=32)
 

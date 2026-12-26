@@ -8,6 +8,7 @@ from .risk_event import RiskEvent
 from .tool import Tool
 from .user import User
 from .execution import Execution, DemoNote
+from .ops import OpsApiLog, OpsIncident, OpsTransaction, OpsUatCase
 
 __all__ = [
     "Base",
@@ -21,4 +22,8 @@ __all__ = [
     "User",
     "Execution",
     "DemoNote",
+    "OpsTransaction",
+    "OpsApiLog",
+    "OpsIncident",
+    "OpsUatCase",
 ]
