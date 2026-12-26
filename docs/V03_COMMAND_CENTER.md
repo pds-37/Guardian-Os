@@ -15,7 +15,7 @@ The tested authorization engine (`app/services/inspection.py`, `app/services/aut
   - **Deterministic gate matrix & sanitized report builder (`build_sanitized_report`):** Strictly allowlisted export payload (`guardianos-demo-report/v0.3`) with zero cookies, tokens, emails, or PII.
   - **Security posture preserved:** Exact existing POST rate limits (`24/min` per IP, `90/min` global, concurrency semaphore `4`, `MAX_SESSIONS=12`), `X-Guardian-Demo: 1`, `Sec-Fetch-Site: same-origin`, bodyless/queryless enforcement on `/api/run/*`, `/api/review/*`, and `/api/reset`, single strict `default-src 'none'` CSP, and **zero** operator/admin/auth/Payment Ops/docs routes exposed.
 - **Container ([Dockerfile](../Dockerfile), [.dockerignore](../.dockerignore)):** Added `COPY evaluation/ ./evaluation/` (`!evaluation/` allowlisted in `.dockerignore`) so the Render container reads the exact benchmark JSON from disk (`311 MB` image, zero extra dependencies).
-- **Frontend ([frontend/demo/](../frontend/demo/)):** Zero new npm packages (`demo-dist/` is `56.38 kB` gzipped JS + `2.95 kB` gzipped CSS, built in `232 ms`). Includes 4 tabs (`Simulator`, `Benchmark`, `Playground`, `Architecture`), accessible pure-SVG charts & 6-stage architecture diagram, interactive timeline filters, copyable request IDs, JSON/Markdown sanitized report export, mobile layouts, `prefers-reduced-motion`, and a 6-step **90s Recruiter Tour**.
+- **Frontend ([frontend/demo/](../frontend/demo/)):** Zero new npm packages (`demo-dist/` is `56.36 kB` gzipped JS + `2.95 kB` gzipped CSS, built in `282 ms`). Includes 4 tabs (`Simulator`, `Benchmark`, `Playground`, `Architecture`), accessible pure-SVG charts & 6-stage architecture diagram, interactive timeline filters, copyable request IDs, JSON/Markdown sanitized report export, mobile layouts, `prefers-reduced-motion`, and a 6-step **90s Recruiter Tour**.
 
 ## 2. 90-Second Interview Walkthrough
 
@@ -81,11 +81,10 @@ git push -u origin feat/security-command-center
 
 - [x] Authorization engine untouched (`app/services/*`, `app/api/v1/*`, `app/models/*`).
 - [x] `ruff check` + `ruff format --check` (`73` files) pass.
-- [x] `tsc --noEmit` + Vite `dist/` & `demo-dist/` builds pass (`56.38 kB` gzipped JS, `2.95 kB` CSS, zero new deps).
+- [x] `tsc --noEmit` + Vite `dist/` & `demo-dist/` builds pass (`56.36 kB` gzipped JS, `2.95 kB` CSS, zero new deps).
 - [x] `pytest -q --tb=short` passes (`140 passed in 37.60s`, includes `tests/test_showcase_v3.py`).
 - [x] `scripts.demo` (`8` audit rows) and `scripts.evaluate` (`n=26`, `11 → 0`, `8/8`, `failures=[]`) pass.
 - [x] Hardened Docker build (`311 MB`, `/app` clean, `evaluation/` included) and live `python -m app.showcase --container` probe pass (CSP strict, all 11 operator/auth/ops/docs routes `404`).
 - [x] Existing `main` (`931f833`), `release/engineering-audit` (`39b58ba`), `feat/payment-ops-intelligence` (`205eb34`), and live Render service untouched.
-- [ ] Interactive v0.3 browser QA & AFTER screenshot (in progress).
-- [ ] Commit cleanly on `feat/security-command-center`.
-- [ ] Owner approval to push `feat/security-command-center`, run hosted CI, merge/tag if desired, and redeploy `guardianos-demo`.
+- [x] Post-fix rebuild verified (`demo-dist/` `56.36 kB` gzipped JS, Docker image rebuilt, `test_showcase*.py` `10 passed`); final clean-checkout suite, Docker startup probes, and desktop/mobile QA recorded in `release/RELEASE_REPORT-v03.md`.
+- [ ] Owner approval to merge into `main` or change the live Render service (`guardianos-demo`).
