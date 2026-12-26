@@ -13,6 +13,7 @@ COPY app/ ./app/
 RUN uv sync --locked --no-dev --no-install-project
 COPY alembic.ini ./
 COPY alembic/ ./alembic/
+COPY evaluation/ ./evaluation/
 COPY --from=frontend-builder /src/frontend/dist ./frontend/dist
 COPY --from=frontend-builder /src/frontend/demo-dist ./frontend/demo-dist
 RUN useradd --create-home --uid 10001 guardian && mkdir /app/data && chown guardian:guardian /app/data
