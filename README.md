@@ -1,5 +1,7 @@
 # GuardianOS
 
+[GuardianOS engineering case study by Priyanshu Tiwari](https://www.priyanshut.dev/guardianos): project overview, evaluation evidence and limitations.
+
 **[Live Demo — Try the Isolated Public Demo →](https://guardianos-demo.onrender.com/demo/)** *(Synthetic `mock_notes` only, zero credentials or operator routes exposed. Hosted on Render Free tier — first load after idle may take ~50 seconds.)*
 
 **An authorization gateway for AI agent tool requests.** GuardianOS evaluates untrusted text and a proposed action together, records a decision, and checks permission again when the requester tries to execute the stored action.
